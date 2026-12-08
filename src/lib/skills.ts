@@ -46,6 +46,8 @@ export interface SkillRecord {
   skillFileUrl: string;
   githubUrl: string;
   pageUrl: string;
+  installPrompt: string;
+  setupPrompt: string | null;
 }
 
 export interface RenderedSkill extends SkillRecord {
@@ -202,6 +204,27 @@ export function getAllSkills(skillsDir = SKILLS_DIR): SkillRecord[] {
     const files = collectSkillFiles(slug, skillRoot);
     const title = toDisplayTitle(slug, meta.title, bodyMarkdown);
 
+    // Optional full workstation setup prompt (e.g., references/setup-prompt.md)
+    const setupPromptPath = path.join(skillRoot, 'references', 'setup-prompt.md');
+    let setupPrompt: string | null = null;
+    if (fs.existsSync(setupPromptPath)) {
+      const rawSetup = fs.readFileSync(setupPromptPath, 'utf8');
+      const hrSplit = rawSetup.split(/\r?\n---\r?\n/);
+      setupPrompt = (hrSplit.length > 1 ? hrSplit.slice(1).join('\n---\n') : rawSetup).trim();
+    }
+
+    const installPrompt = [
+      `Install the "${title}" agent skill (${slug}) from ${SITE.url}/skills/${slug}/ so you can use it in this environment.`,
+      '',
+      '1. Check what environment you are running in (Claude Code / terminal with shell access, or Claude Desktop / web chat without a shell).',
+      '2. If you have shell access:',
+      `   - If Node.js / npx is available, run: npx skills add ${SITE.githubRepo} --skill ${slug}`,
+      `   - If npx is NOT installed, download ${SITE.url}/downloads/${slug}.zip and extract it directly into my agent skills folder (~/.claude/skills/ on macOS/Linux, or %USERPROFILE%\\.claude\\skills\\ on Windows; or the appropriate skills folder for my current agent) without requiring Node.js.`,
+      '3. If you do NOT have shell access (Claude Desktop / Claude.ai chat):',
+      `   - Give me the direct download link ${SITE.url}/downloads/${slug}.skill and walk me through uploading it under Settings -> Capabilities -> Skills.`,
+      '4. Once installed, read SKILL.md (and references/setup.md if present) and let me know if any extra tools or prerequisites need to be configured.',
+    ].join('\n');
+
     skills.push({
       slug,
       name: typeof fm.name === 'string' ? fm.name.trim() : slug,
@@ -234,6 +257,8 @@ export function getAllSkills(skillsDir = SKILLS_DIR): SkillRecord[] {
       skillFileUrl: `/downloads/${slug}.skill`,
       githubUrl: `${SITE.githubUrl}/tree/main/skills/${slug}`,
       pageUrl: `/skills/${slug}/`,
+      installPrompt,
+      setupPrompt,
     });
   }
 

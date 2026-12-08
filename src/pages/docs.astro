@@ -1,7 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CopyCommand from '../components/CopyCommand.astro';
+import CopyPrompt from '../components/CopyPrompt.astro';
 import { SITE, SUPPORTED_AGENTS } from '../data/site';
+
+const claudeInstallPrompt = `Install the 3F Construction agent skills from https://skills.3fconstruction.net/ (GitHub: https://github.com/3f-construction/skills) so you can use them in this environment.
+
+1. Check what environment you are in (Claude Code / terminal with shell access, or Claude Desktop / web chat without a shell).
+2. Read https://skills.3fconstruction.net/catalog.json to see the available skills and ask me which one(s) I want if there is more than one.
+3. If you have shell access:
+   - If Node.js / npx is installed, run: npx skills add 3f-construction/skills --skill <slug>
+   - If npx is NOT installed, download https://skills.3fconstruction.net/downloads/<slug>.zip and extract it directly into my agent skills folder (~/.claude/skills/ on macOS/Linux, or %USERPROFILE%\\.claude\\skills\\ on Windows; or the matching folder for my current agent) without requiring Node.js.
+4. If you do NOT have shell access (Claude Desktop / Claude.ai chat):
+   - Give me the direct link https://skills.3fconstruction.net/downloads/<slug>.skill and walk me through uploading it under Settings -> Capabilities -> Skills.
+5. After installing, read the skill's SKILL.md (and references/setup.md if included) and let me know if any extra tools need to be set up.`;
 
 const docsStructuredData = {
   '@context': 'https://schema.org',
@@ -66,10 +78,31 @@ const docsStructuredData = {
 
   <section class="bg-white py-14 sm:py-20">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-14">
-      <!-- Method 1 -->
-      <div class="space-y-4">
+      <!-- Method 0: Ask Claude -->
+      <div id="ask-claude" class="space-y-4">
         <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-          Method 01 · CLI (Recommended for Developers)
+          Method 01 · Easiest (Paste Into Claude)
+        </span>
+        <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+          Ask Claude (or Your AI Agent) to Install It for You
+        </h2>
+        <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Not sure whether you have Node.js installed or where your skills folder lives? Paste this
+          prompt into Claude Code, Claude Desktop, Codex, or Cursor and let the agent handle the
+          right path for your Mac or Windows PC.
+        </p>
+        <CopyPrompt
+          title="Ask Claude to Install 3F Skills"
+          subtitle="Works in Claude Code (automated) and Claude Desktop / Claude.ai (guided)."
+          prompt={claudeInstallPrompt}
+          buttonLabel="Copy Prompt for Claude"
+        />
+      </div>
+
+      <!-- Method 1 -->
+      <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
+        <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+          Method 02 · CLI (Recommended for Developers)
         </span>
         <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
           Install via the <code class="font-mono text-xl">npx skills</code> CLI
@@ -121,7 +154,7 @@ const docsStructuredData = {
       <!-- Method 2 -->
       <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
         <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-          Method 02 · No Terminal / Claude Desktop &amp; Manual
+          Method 03 · No Terminal / Claude Desktop &amp; Manual
         </span>
         <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
           Download <code class="font-mono text-xl">.skill</code> or <code class="font-mono text-xl">.zip</code> Bundle
@@ -137,11 +170,21 @@ const docsStructuredData = {
             in Claude’s Skills settings—no terminal or Node.js required.
           </li>
           <li>
-            <strong class="text-[var(--color-ink)]">Manual / Offline Extract:</strong> Download the{' '}
-            <code class="font-mono text-sm text-[var(--color-ink)]">.zip</code> archive and unzip it into your
-            agent’s skills folder:
+            <strong class="text-[var(--color-ink)]">Windows PC PowerShell (No Node.js required):</strong>{' '}
+            Download and extract directly into your Claude skills folder with one built-in PowerShell command:
           </li>
         </ul>
+
+        <CopyCommand
+          command='irm https://skills.3fconstruction.net/downloads/3fc-shop-drawings.zip -OutFile $env:TEMP\3fc-shop-drawings.zip; Expand-Archive $env:TEMP\3fc-shop-drawings.zip "$HOME\.claude\skills" -Force'
+          label="Windows PowerShell one-liner (no Node.js / npx needed)"
+          variant="dark"
+        />
+
+        <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Or unzip the <code class="font-mono text-sm text-[var(--color-ink)]">.zip</code> archive manually
+          into your agent’s skills folder:
+        </p>
 
         <div class="overflow-x-auto rounded-2xl border border-[var(--color-stone-border)]">
           <table class="w-full min-w-[420px] text-left text-sm">
@@ -170,7 +213,7 @@ const docsStructuredData = {
       <!-- Method 3 -->
       <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
         <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-          Method 03 · Programmatic &amp; AI Crawlers
+          Method 04 · Programmatic &amp; AI Crawlers
         </span>
         <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
           Machine-Readable Discovery Endpoints

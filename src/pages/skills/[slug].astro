@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CopyCommand from '../../components/CopyCommand.astro';
+import CopyPrompt from '../../components/CopyPrompt.astro';
 import { getAllSkills, renderSkill, type SkillRecord } from '../../lib/skills';
 import { SITE } from '../../data/site';
 
@@ -172,12 +173,32 @@ const structuredData = {
               label="CLI via Domain Discovery (skills.3fconstruction.net)"
               variant="light"
             />
+
+            <CopyPrompt
+              title="Ask Claude to Install This Skill"
+              subtitle="Paste into Claude Code, Claude Desktop, Codex, or Cursor — handles Mac, Windows, and no-Node.js setups automatically."
+              prompt={rendered.installPrompt}
+              buttonLabel="Copy Prompt for Claude"
+            />
+
+            {
+              rendered.setupPrompt && (
+                <CopyPrompt
+                  title="Full Workstation Setup Prompt (Dependencies + Skill)"
+                  subtitle="Step-by-step onboarding prompt from references/setup-prompt.md for setting up a new computer from scratch."
+                  prompt={rendered.setupPrompt}
+                  buttonLabel="Copy Full Setup Prompt"
+                  collapsible={true}
+                />
+              )
+            }
+
             <p class="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-              <strong>Using Claude Desktop / Claude.ai without Node.js?</strong> Click{' '}
+              <strong>Using Claude Desktop / Claude.ai directly?</strong> Click{' '}
               <a href={rendered.skillFileUrl} download={`${rendered.slug}.skill`} class="font-semibold text-[var(--color-brand-dark)] underline underline-offset-2">
                 Download .skill
               </a>{' '}
-              above and upload the file directly in Claude’s Skills settings.
+              above and upload the file under Settings → Capabilities → Skills.
             </p>
           </div>
 
