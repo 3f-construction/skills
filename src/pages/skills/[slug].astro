@@ -20,6 +20,10 @@ interface Props {
 const { skill } = Astro.props;
 const rendered = await renderSkill(skill);
 
+const hasSetupPrompt = Boolean(rendered.setupPrompt);
+const manualStep = hasSetupPrompt ? 3 : 2;
+const cliStep = hasSetupPrompt ? 4 : 3;
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -178,7 +182,7 @@ const structuredData = {
               rendered.setupPrompt && (
                 <CopyPrompt
                   id="workstation-setup"
-                  title="Full Workstation Setup Prompt"
+                  title="2. Full Workstation Setup Prompt"
                   subtitle="Step-by-step onboarding prompt (dependencies, MCP server, template & skill) from references/setup-prompt.md."
                   prompt={rendered.setupPrompt}
                   buttonLabel="Copy Full Setup Prompt"
@@ -187,13 +191,13 @@ const structuredData = {
               )
             }
 
-            <!-- #2 Option: Direct .skill Upload -->
+            <!-- Direct .skill Upload -->
             <div
               id="manual-upload"
               class="scroll-mt-28 rounded-xl border border-[var(--color-stone-border)] bg-white px-4 py-3 text-xs leading-relaxed text-[var(--color-ink-muted)] transition-shadow target:border-[var(--color-brand)] target:ring-2 target:ring-[var(--color-brand)]/35"
             >
               <p>
-                <strong class="text-[var(--color-ink)]">2. Manual Upload (Claude Desktop / Claude.ai)</strong>
+                <strong class="text-[var(--color-ink)]">{manualStep}. Manual Upload (Claude Desktop / Claude.ai)</strong>
                 <button
                   type="button"
                   data-copy-link-hash="manual-upload"
@@ -222,13 +226,13 @@ const structuredData = {
               </p>
             </div>
 
-            <!-- #3 Option: Developer CLI (Requires Node.js / npx) -->
+            <!-- Developer CLI (Requires Node.js / npx) -->
             <details
               id="cli-install"
               class="group scroll-mt-28 rounded-xl border border-[var(--color-stone-border)] bg-white transition-shadow target:border-[var(--color-brand)] target:ring-2 target:ring-[var(--color-brand)]/35"
             >
               <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-semibold text-[var(--color-ink)]">
-                <span>3. Developer CLI (<code class="font-mono text-[11px]">npx skills</code> · Requires Node.js)</span>
+                <span>{cliStep}. Developer CLI (<code class="font-mono text-[11px]">npx skills</code> · Requires Node.js)</span>
                 <span class="text-[var(--color-ink-muted)] transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
               </summary>
               <div class="space-y-3 border-t border-[var(--color-stone-border)] p-4">
