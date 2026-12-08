@@ -146,12 +146,16 @@ const jsonLd = structuredData ?? defaultJsonLd;
 
     <Footer />
 
-    <!-- Global copy-to-clipboard handler for CopyCommand components -->
+    <!-- Global copy-to-clipboard handler for CopyCommand & deep-link share buttons -->
     <script is:inline>
       document.addEventListener('click', async (event) => {
-        const btn = event.target.closest('[data-copy-command]');
+        const btn = event.target.closest('[data-copy-command], [data-copy-link-hash]');
         if (!btn) return;
-        const text = btn.getAttribute('data-copy-command');
+
+        const linkHash = btn.getAttribute('data-copy-link-hash');
+        const text = linkHash
+          ? `${window.location.origin}${window.location.pathname}#${linkHash}`
+          : btn.getAttribute('data-copy-command');
         if (!text) return;
 
         try {
@@ -167,16 +171,34 @@ const jsonLd = structuredData ?? defaultJsonLd;
           document.body.removeChild(area);
         }
 
+        if (linkHash && history.replaceState) {
+          history.replaceState(null, '', `#${linkHash}`);
+        }
+
         const label = btn.querySelector('[data-copy-label]');
         const prev = label ? label.textContent : '';
         btn.setAttribute('data-copied', 'true');
-        if (label) label.textContent = 'Copied';
+        if (label) label.textContent = linkHash ? 'Copied!' : 'Copied';
 
         window.setTimeout(() => {
           btn.setAttribute('data-copied', 'false');
-          if (label) label.textContent = prev || 'Copy';
+          if (label) label.textContent = prev || (linkHash ? 'Link' : 'Copy');
         }, 1800);
       });
+
+      // If arriving at a deep-linked <details> element (e.g. #cli-install), auto-open it
+      (() => {
+        const openHashTarget = () => {
+          const id = window.location.hash.slice(1);
+          if (!id) return;
+          const el = document.getElementById(id);
+          if (el && el.tagName === 'DETAILS') {
+            el.setAttribute('open', '');
+          }
+        };
+        openHashTarget();
+        window.addEventListener('hashchange', openHashTarget);
+      })();
     </script>
   </body>
 </html>
