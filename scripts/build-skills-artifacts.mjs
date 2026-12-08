@@ -6,6 +6,7 @@ import matter from 'gray-matter';
 import { discoverSkillDirs } from './validate-skills.mjs';
 
 const SITE_URL = 'https://skills.3fconstruction.net';
+const PARENT_URL = 'https://3fconstruction.net';
 const GITHUB_REPO = '3f-construction/skills';
 const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 
@@ -16,7 +17,12 @@ function sha256(buffer) {
 function collectFilesRecursive(rootDir, currentDir = rootDir) {
   const results = [];
   for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') {
+    if (
+      entry.name.startsWith('.') ||
+      entry.name === 'node_modules' ||
+      entry.name === '__pycache__' ||
+      entry.name.endsWith('.pyc')
+    ) {
       continue;
     }
     const fullPath = path.join(currentDir, entry.name);
@@ -75,12 +81,15 @@ export function buildSkillsArtifacts({
   const wellKnownV1Dir = path.join(wellKnownDir, 'skills');
   const rawDir = path.join(publicDir, 'raw');
   const downloadsDir = path.join(publicDir, 'downloads');
+  const llmsDir = path.join(publicDir, 'llms');
 
   // Clean previously generated artifacts so removed/renamed skills never linger
   cleanPath(wellKnownDir);
   cleanPath(rawDir);
   cleanPath(downloadsDir);
+  cleanPath(llmsDir);
   cleanPath(path.join(publicDir, 'llms.txt'));
+  cleanPath(path.join(publicDir, 'llm.txt'));
   cleanPath(path.join(publicDir, 'llms-full.txt'));
   cleanPath(path.join(publicDir, 'catalog.json'));
 
@@ -88,6 +97,7 @@ export function buildSkillsArtifacts({
   fs.mkdirSync(wellKnownV1Dir, { recursive: true });
   fs.mkdirSync(rawDir, { recursive: true });
   fs.mkdirSync(downloadsDir, { recursive: true });
+  fs.mkdirSync(llmsDir, { recursive: true });
 
   const skillSlugs = discoverSkillDirs(skillsDir);
   const v2Entries = [];
@@ -110,7 +120,7 @@ export function buildSkillsArtifacts({
     const meta = typeof fm.metadata === 'object' && fm.metadata !== null ? fm.metadata : {};
     const title = toTitle(slug, fm, parsed.content ?? '');
 
-    // Prepare zip entries & copy raw/well-known files
+    // Prepare archive entries & copy raw/well-known files
     const zipEntries = {};
     for (const file of files) {
       const buf = fs.readFileSync(file.fullPath);
@@ -127,10 +137,10 @@ export function buildSkillsArtifacts({
       }
     }
 
-    // Create downloadable .zip bundle
+    // Create both .zip and .skill bundles (identical archive structure for CLI/manual and Claude Desktop)
     const zipBuffer = Buffer.from(zipSync(zipEntries, { level: 9 }));
-    const zipPath = path.join(downloadsDir, `${slug}.zip`);
-    fs.writeFileSync(zipPath, zipBuffer);
+    fs.writeFileSync(path.join(downloadsDir, `${slug}.zip`), zipBuffer);
+    fs.writeFileSync(path.join(downloadsDir, `${slug}.skill`), zipBuffer);
 
     const hasBundledFiles = files.length > 1;
     const skillMdDigest = sha256(skillMdBuffer);
@@ -162,7 +172,10 @@ export function buildSkillsArtifacts({
       name: fm.name ?? slug,
       title,
       description: String(fm.description ?? '').trim(),
-      category: typeof meta.category === 'string' && meta.category.trim() ? meta.category.trim() : 'Construction Workflows',
+      category:
+        typeof meta.category === 'string' && meta.category.trim()
+          ? meta.category.trim()
+          : 'Construction Workflows',
       version: typeof meta.version === 'string' ? meta.version.trim() : '1.0.0',
       author: typeof meta.author === 'string' ? meta.author.trim() : '3F Construction',
       license: typeof fm.license === 'string' ? fm.license.trim() : 'MIT',
@@ -172,10 +185,12 @@ export function buildSkillsArtifacts({
       pageUrl: `${SITE_URL}/skills/${slug}/`,
       rawUrl: `${SITE_URL}/raw/${slug}/SKILL.md`,
       downloadUrl: `${SITE_URL}/downloads/${slug}.zip`,
+      skillFileUrl: `${SITE_URL}/downloads/${slug}.skill`,
       githubUrl: `${GITHUB_URL}/tree/main/skills/${slug}`,
       install: {
         github: `npx skills add ${GITHUB_REPO} --skill ${slug}`,
         wellKnown: `npx skills add ${SITE_URL} --skill ${slug}`,
+        claudeDesktop: `${SITE_URL}/downloads/${slug}.skill`,
       },
       digests: {
         skillMd: skillMdDigest,
@@ -188,15 +203,22 @@ export function buildSkillsArtifacts({
       })),
     });
 
+    const bundledList = files
+      .filter((f) => f.relPath !== 'SKILL.md')
+      .map((f) => `  - \`${f.relPath}\`: ${SITE_URL}/raw/${slug}/${f.relPath}`)
+      .join('\n');
+
     llmsFullSections.push(
       [
         `## ${title} (\`${slug}\`)`,
         '',
-        `- Web: ${SITE_URL}/skills/${slug}/`,
-        `- Raw SKILL.md: ${SITE_URL}/raw/${slug}/SKILL.md`,
-        `- Download Archive: ${SITE_URL}/downloads/${slug}.zip`,
-        `- Install via GitHub: \`npx skills add ${GITHUB_REPO} --skill ${slug}\``,
-        `- Install via Domain: \`npx skills add ${SITE_URL} --skill ${slug}\``,
+        `- **Web Page:** ${SITE_URL}/skills/${slug}/`,
+        `- **Raw SKILL.md:** ${SITE_URL}/raw/${slug}/SKILL.md`,
+        `- **Claude Desktop Bundle (.skill):** ${SITE_URL}/downloads/${slug}.skill`,
+        `- **ZIP Archive:** ${SITE_URL}/downloads/${slug}.zip`,
+        `- **Install via GitHub CLI:** \`npx skills add ${GITHUB_REPO} --skill ${slug}\``,
+        `- **Install via Domain Discovery:** \`npx skills add ${SITE_URL} --skill ${slug}\``,
+        ...(bundledList ? ['- **Bundled Files:**\n' + bundledList] : []),
         '',
         rawSkillMd.trim(),
       ].join('\n')
@@ -228,78 +250,111 @@ export function buildSkillsArtifacts({
     ) + '\n'
   );
 
-  // Write /catalog.json
-  fs.writeFileSync(
-    path.join(publicDir, 'catalog.json'),
+  // Write /catalog.json AND /llms/catalog.json (matching 3fconstruction.net/llms/catalog.json)
+  const catalogPayload =
     JSON.stringify(
       {
         name: '3F Construction Agent Skills',
         organization: '3F Construction',
+        address: '202 N. Justine Street, Chicago, IL 60607',
+        phone: '(312) 296-4855',
         site: SITE_URL,
-        parentSite: 'https://3fconstruction.net',
+        parentSite: PARENT_URL,
         repository: GITHUB_URL,
         spec: 'https://agentskills.io',
         discovery: {
           agentSkillsV2: `${SITE_URL}/.well-known/agent-skills/index.json`,
           skillsV1: `${SITE_URL}/.well-known/skills/index.json`,
           llmsTxt: `${SITE_URL}/llms.txt`,
+          llmTxt: `${SITE_URL}/llm.txt`,
           llmsFullTxt: `${SITE_URL}/llms-full.txt`,
+          catalog: `${SITE_URL}/llms/catalog.json`,
         },
         skillCount: catalogSkills.length,
         skills: catalogSkills,
       },
       null,
       2
-    ) + '\n'
-  );
+    ) + '\n';
 
-  // Write /llms.txt
+  fs.writeFileSync(path.join(publicDir, 'catalog.json'), catalogPayload);
+  fs.writeFileSync(path.join(llmsDir, 'catalog.json'), catalogPayload);
+
+  // Write /llms.txt AND /llm.txt
   const llmsLines = [
     '# 3F Construction Agent Skills',
     '',
-    '> Open Agent Skills built by 3F Construction (Chicago multifamily & adaptive reuse general contractor) for AEC workflows, shop drawings, CAD automation, and construction management.',
+    '> Open-source Agent Skills built by 3F Construction (Chicago multifamily & adaptive reuse general contractor) for AEC workflows, shop drawings, CADCraft automation, and construction project delivery. Follows the open agentskills.io specification.',
+    '',
+    `- **Skills Portal:** ${SITE_URL}/`,
+    `- **GitHub Repository:** ${GITHUB_URL}`,
+    `- **Parent Company:** ${PARENT_URL}/ (202 N. Justine Street, Chicago, IL 60607 · (312) 296-4855)`,
+    `- **Full Markdown Knowledge Base:** ${SITE_URL}/llms-full.txt`,
+    `- **Structured JSON Catalog:** ${SITE_URL}/llms/catalog.json`,
+    `- **Agent Skills Discovery (RFC 8615 v0.2.0):** ${SITE_URL}/.well-known/agent-skills/index.json`,
     '',
     '## Quick Install',
     '',
     '```bash',
+    '# Install interactively from GitHub (requires Node.js, works on macOS, Windows, Linux)',
     `npx skills add ${GITHUB_REPO}`,
-    `# or via domain discovery:`,
+    '',
+    '# Or install directly via domain discovery',
     `npx skills add ${SITE_URL}`,
     '```',
+    '',
+    'Non-CLI / Claude Desktop users can download `.skill` or `.zip` packages directly from each skill page below without installing Node.js.',
+    '',
+    '## Core Pages',
+    '',
+    `- [Skills Registry](${SITE_URL}/): Browse, search, and inspect all published 3F Construction Agent Skills.`,
+    `- [Install & Usage Guide](${SITE_URL}/docs/): Step-by-step setup for Claude Code, Claude Desktop (.skill), Codex, Antigravity, Cursor, Gemini CLI, and OpenCode on macOS and Windows.`,
+    `- [Contribute a Skill](${SITE_URL}/contribute/): Authoring specification, folder structure, validation commands, and PR checklist.`,
     '',
     '## Machine-Readable Endpoints',
     '',
     `- [Agent Skills Discovery v0.2.0](${SITE_URL}/.well-known/agent-skills/index.json): RFC 8615 manifest with SHA-256 digests`,
     `- [Well-Known Skills Index v0.1.0](${SITE_URL}/.well-known/skills/index.json): File-manifest discovery index`,
-    `- [Structured Catalog JSON](${SITE_URL}/catalog.json): Full metadata, install commands, and bundle URLs`,
-    `- [Full Skills Knowledge Base](${SITE_URL}/llms-full.txt): Complete raw SKILL.md corpus`,
-    `- [GitHub Repository](${GITHUB_URL}): Canonical source repository`,
-    `- [3F Construction](https://3fconstruction.net): Parent company website`,
+    `- [Structured Catalog JSON](${SITE_URL}/llms/catalog.json): Full metadata, install commands, digests, and bundle URLs (also at ${SITE_URL}/catalog.json)`,
+    `- [Full Skills Knowledge Base](${SITE_URL}/llms-full.txt): Complete raw SKILL.md corpus for all published skills`,
+    `- [XML Sitemap](${SITE_URL}/sitemap-index.xml): Search engine sitemap`,
     '',
-    '## Published Skills',
+    `## Published Skills (${catalogSkills.length})`,
     '',
   ];
 
   if (catalogSkills.length === 0) {
-    llmsLines.push(
-      'No skills are published yet. First skill in development: **Shop Drawings with Cadcraft** (`cadcraft-shop-drawings`).'
-    );
+    llmsLines.push('No skills are published yet.');
   } else {
     for (const s of catalogSkills) {
-      llmsLines.push(`- [${s.title}](${s.rawUrl}): ${s.description}`);
+      llmsLines.push(
+        `- [${s.title} (\`${s.slug}\`)](${s.pageUrl}): ${s.description} — [Raw SKILL.md](${s.rawUrl}) | [Download .skill](${s.skillFileUrl}) | [Download .zip](${s.downloadUrl})`
+      );
     }
   }
   llmsLines.push('');
 
-  fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsLines.join('\n'));
+  const llmsContent = llmsLines.join('\n');
+  fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsContent);
+  fs.writeFileSync(path.join(publicDir, 'llm.txt'), llmsContent);
 
   // Write /llms-full.txt
   const llmsFullHeader = [
-    '# 3F Construction Agent Skills — Full Corpus',
+    '# 3F Construction Agent Skills — Full Markdown Knowledge Base',
     '',
-    `Source: ${GITHUB_URL}`,
-    `Portal: ${SITE_URL}`,
-    `Spec: https://agentskills.io`,
+    `Portal: ${SITE_URL}/`,
+    `GitHub: ${GITHUB_URL}`,
+    `Parent Organization: 3F Construction (${PARENT_URL}/)`,
+    `Standard: https://agentskills.io`,
+    `Discovery v0.2.0: ${SITE_URL}/.well-known/agent-skills/index.json`,
+    `Discovery v0.1.0: ${SITE_URL}/.well-known/skills/index.json`,
+    `Structured Catalog: ${SITE_URL}/llms/catalog.json`,
+    '',
+    '## How to Install',
+    '',
+    '1. **CLI (Claude Code, Codex, Antigravity, Cursor, Gemini CLI, OpenCode):** Requires Node.js (macOS, Windows, Linux). Run `npx skills add 3f-construction/skills` or `npx skills add https://skills.3fconstruction.net`.',
+    '2. **No-CLI / Claude Desktop & Claude.ai:** Download the `.skill` archive from any skill page (e.g., `/downloads/<slug>.skill`) and upload it directly in Claude settings—no Node.js or terminal required.',
+    '3. **Manual Archive:** Download `/downloads/<slug>.zip` and extract into `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, or `.gemini/skills/`.',
     '',
     '---',
     '',
@@ -308,7 +363,7 @@ export function buildSkillsArtifacts({
   const llmsFullBody =
     llmsFullSections.length > 0
       ? llmsFullSections.join('\n\n---\n\n')
-      : 'No published skills yet. Upcoming: Shop Drawings with Cadcraft (`cadcraft-shop-drawings`).';
+      : 'No published skills yet.';
 
   fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), `${llmsFullHeader}${llmsFullBody}\n`);
 
@@ -321,6 +376,6 @@ export function buildSkillsArtifacts({
 if (import.meta.url === `file://${process.argv[1]}`) {
   const result = buildSkillsArtifacts();
   console.log(
-    `✓ Generated skill artifacts for ${result.skillCount} skill${result.skillCount === 1 ? '' : 's'} (.well-known, raw, downloads, catalog.json, llms.txt)`
+    `✓ Generated skill artifacts for ${result.skillCount} skill${result.skillCount === 1 ? '' : 's'} (.well-known, raw, downloads/.zip+.skill, catalog.json, llms.txt, llm.txt, llms-full.txt)`
   );
 }

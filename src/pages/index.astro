@@ -5,6 +5,7 @@ import SkillCard from '../components/SkillCard.astro';
 import RoadmapCard from '../components/RoadmapCard.astro';
 import { getAllSkills } from '../lib/skills';
 import { ROADMAP_SKILLS } from '../data/roadmap';
+import { FAQ_ITEMS } from '../data/faq';
 import { SITE, SUPPORTED_AGENTS } from '../data/site';
 
 const skills = getAllSkills();
@@ -13,11 +14,84 @@ const upcomingSkills = ROADMAP_SKILLS.filter((item) => !liveSlugs.has(item.slug)
 const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b) =>
   a.localeCompare(b)
 );
+
+const homeStructuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.parentUrl}/#organization`,
+      name: SITE.organization,
+      url: SITE.parentUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE.url}/favicon.png`,
+        width: 512,
+        height: 512,
+      },
+      telephone: '+1-312-296-4855',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '202 N. Justine Street',
+        addressLocality: 'Chicago',
+        addressRegion: 'IL',
+        postalCode: '60607',
+        addressCountry: 'US',
+      },
+      sameAs: [SITE.githubUrl, `https://github.com/${SITE.githubOrg}`, SITE.parentUrl],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.url}/#website`,
+      name: SITE.name,
+      url: SITE.url,
+      description: SITE.description,
+      inLanguage: 'en-US',
+      publisher: { '@id': `${SITE.parentUrl}/#organization` },
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${SITE.url}/#collection`,
+      url: `${SITE.url}/`,
+      name: '3F Construction Open Agent Skills Registry',
+      description: SITE.description,
+      isPartOf: { '@id': `${SITE.url}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: skills.length,
+        itemListElement: skills.map((skill, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: skill.title,
+          url: `${SITE.url}${skill.pageUrl}`,
+          description: skill.description,
+        })),
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${SITE.url}/#faq`,
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
 ---
 
-<BaseLayout title={SITE.name} description={SITE.description} transparentHeader={true}>
+<BaseLayout
+  title="Open Agent Skills for Construction & CAD"
+  description={SITE.description}
+  transparentHeader={true}
+  structuredData={homeStructuredData}
+>
   <!-- Hero Section -->
-  <section class="relative overflow-hidden bg-[var(--color-ink)] text-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28">
+  <section class="relative overflow-hidden bg-[var(--color-ink)] text-white pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28">
     <!-- Subtle architectural drafting grid + warm 3F brand glow -->
     <div
       aria-hidden="true"
@@ -38,13 +112,13 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
     </div>
 
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid items-center gap-12 lg:grid-cols-12">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <!-- Left Copy -->
-        <div class="lg:col-span-7">
+        <div class="lg:col-span-7 min-w-0">
           <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-light)] sm:text-xs sm:tracking-[0.22em]">
             {SITE.tagline}
           </p>
-          <h1 class="mt-4 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
+          <h1 class="mt-4 text-[2.15rem] font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
             Open Agent Skills for Construction &amp; CAD Workflows
           </h1>
           <p class="mt-5 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
@@ -58,24 +132,25 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
               3F Construction
             </a>
             —built on the open <code class="font-mono text-sm text-[var(--color-brand-light)]">agentskills.io</code>{' '}
-            standard so teams across AEC can install them in one command.
+            standard so teams across AEC can install them in one command or download <code class="font-mono text-sm text-neutral-200">.skill</code> bundles directly.
           </p>
 
           <!-- Primary Install Command -->
           <div class="mt-8 max-w-xl space-y-2.5">
             <CopyCommand
               command={`npx skills add ${SITE.githubRepo}`}
-              label="Install via GitHub"
+              label="Install via GitHub (Requires Node.js · Mac, Windows, Linux)"
               variant="dark"
             />
-            <p class="text-xs text-neutral-400">
-              Or install directly from this domain:{' '}
-              <code class="font-mono text-neutral-200">npx skills add {SITE.url}</code>
+            <p class="text-xs leading-relaxed text-neutral-300">
+              No Node.js? Open any skill below to download its{' '}
+              <code class="font-mono text-neutral-100">.skill</code> (Claude Desktop) or{' '}
+              <code class="font-mono text-neutral-100">.zip</code> package directly.
             </p>
           </div>
 
           <!-- CTAs -->
-          <div class="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+          <div class="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
             <a
               href="#skills-registry"
               class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[var(--color-brand-deep)]"
@@ -99,44 +174,44 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
         </div>
 
         <!-- Right Spec / Compatibility Card -->
-        <div class="lg:col-span-5">
-          <div class="rounded-2xl border border-white/12 bg-[var(--color-ink-soft)]/90 p-6 shadow-2xl backdrop-blur-sm sm:p-7">
+        <div class="lg:col-span-5 min-w-0">
+          <div class="rounded-2xl border border-white/12 bg-[var(--color-ink-soft)]/90 p-5 shadow-2xl backdrop-blur-sm sm:p-7">
             <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-              <div>
+              <div class="min-w-0">
                 <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--color-brand-light)]">
                   Registry Status
                 </p>
-                <p class="mt-1 font-display text-lg font-bold text-white">
+                <p class="mt-1 truncate font-display text-lg font-bold text-white">
                   {SITE.domain}
                 </p>
               </div>
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
                 <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                 Active
               </span>
             </div>
 
-            <dl class="mt-5 grid grid-cols-2 gap-4">
+            <dl class="mt-5 grid grid-cols-2 gap-3.5 sm:gap-4">
               <div class="rounded-xl border border-white/10 bg-black/30 p-3.5">
-                <dt class="text-xs text-neutral-400">Published Skills</dt>
+                <dt class="text-xs text-neutral-300">Published Skills</dt>
                 <dd class="mt-1 font-display text-2xl font-bold text-white">{skills.length}</dd>
               </div>
               <div class="rounded-xl border border-white/10 bg-black/30 p-3.5">
-                <dt class="text-xs text-neutral-400">In Development</dt>
-                <dd class="mt-1 font-display text-2xl font-bold text-[var(--color-brand-light)]">
-                  {upcomingSkills.length}
+                <dt class="text-xs text-neutral-300">Open Standard</dt>
+                <dd class="mt-1 font-mono text-sm font-bold text-[var(--color-brand-light)] pt-1.5">
+                  agentskills.io
                 </dd>
               </div>
             </dl>
 
             <div class="mt-5">
-              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-300">
                 Compatible Agents
               </p>
               <div class="mt-2.5 flex flex-wrap gap-2">
                 {
                   SUPPORTED_AGENTS.map((agent) => (
-                    <span class="inline-flex items-center rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-neutral-200">
+                    <span class="inline-flex items-center rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-xs font-medium text-neutral-100">
                       {agent.name}
                     </span>
                   ))
@@ -144,17 +219,20 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
               </div>
             </div>
 
-            <div class="mt-5 border-t border-white/10 pt-4 text-xs text-neutral-400">
-              <p class="font-semibold text-neutral-200">Built-In Machine Discovery</p>
-              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+            <div class="mt-5 border-t border-white/10 pt-4 text-xs text-neutral-300">
+              <p class="font-semibold text-neutral-100">Built-In Machine &amp; LLM Discovery</p>
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-[11px]">
                 <a href="/.well-known/agent-skills/index.json" class="text-[var(--color-brand-light)] hover:underline">
                   .well-known/agent-skills
                 </a>
-                <a href="/catalog.json" class="text-[var(--color-brand-light)] hover:underline">
-                  catalog.json
+                <a href="/llms/catalog.json" class="text-[var(--color-brand-light)] hover:underline">
+                  llms/catalog.json
                 </a>
                 <a href="/llms.txt" class="text-[var(--color-brand-light)] hover:underline">
                   llms.txt
+                </a>
+                <a href="/llms-full.txt" class="text-[var(--color-brand-light)] hover:underline">
+                  llms-full.txt
                 </a>
               </div>
             </div>
@@ -167,7 +245,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
   <!-- Skills Registry Section -->
   <section
     id="skills-registry"
-    class="bg-[var(--color-stone-bg)] py-20 sm:py-24 border-y border-[var(--color-stone-border)]"
+    class="bg-[var(--color-stone-bg)] py-16 sm:py-24 border-y border-[var(--color-stone-border)]"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -179,16 +257,16 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
             {skills.length > 0 ? 'Published Agent Skills' : 'Ready for Launch'}
           </h2>
           <p class="mt-3 max-w-2xl text-base text-[var(--color-ink-muted)]">
-            {
-              skills.length > 0
-                ? 'Every skill in this catalog is sourced directly from /skills in GitHub, validated against the agentskills.io specification, and packaged for instant CLI or manual installation.'
-                : 'The hosting framework, CLI discovery endpoints, and packaging pipeline are live. Add any skill folder under skills/<slug>/SKILL.md to publish it automatically.'
-            }
+            Every skill in this catalog is sourced directly from{' '}
+            <code class="font-mono text-sm text-[var(--color-ink)]">/skills</code> in GitHub, validated
+            against the <code class="font-mono text-sm text-[var(--color-ink)]">agentskills.io</code>{' '}
+            specification, and packaged for CLI, Claude Desktop (<code class="font-mono text-sm text-[var(--color-ink)]">.skill</code>),
+            or manual installation.
           </p>
         </div>
 
         {
-          skills.length > 0 && (
+          skills.length > 1 && (
             <div class="w-full md:w-80">
               <label for="skill-search-input" class="sr-only">
                 Filter skills
@@ -210,7 +288,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
                   id="skill-search-input"
                   type="search"
                   placeholder="Search skills, tools, tags..."
-                  class="w-full rounded-full border border-[var(--color-stone-border)] bg-white py-2.5 pl-10 pr-4 text-sm text-[var(--color-ink)] placeholder:text-neutral-400 focus:border-[var(--color-brand)] focus:outline-none"
+                  class="w-full rounded-full border border-[var(--color-stone-border)] bg-white py-2.5 pl-10 pr-4 text-sm text-[var(--color-ink)] placeholder:text-neutral-500 focus:border-[var(--color-brand)] focus:outline-none"
                 />
               </div>
             </div>
@@ -226,7 +304,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
               type="button"
               data-category-filter="all"
               aria-pressed="true"
-              class="category-pill is-active inline-flex min-h-[38px] items-center rounded-full border border-[var(--color-ink)] bg-[var(--color-ink)] px-4 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+              class="category-pill is-active inline-flex min-h-[40px] items-center rounded-full border border-[var(--color-ink)] bg-[var(--color-ink)] px-4 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
               All ({skills.length})
             </button>
@@ -235,7 +313,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
                 type="button"
                 data-category-filter={cat}
                 aria-pressed="false"
-                class="category-pill inline-flex min-h-[38px] items-center rounded-full border border-[var(--color-stone-border)] bg-white px-4 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand-dark)] transition-colors cursor-pointer"
+                class="category-pill inline-flex min-h-[40px] items-center rounded-full border border-[var(--color-stone-border)] bg-white px-4 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand-dark)] transition-colors cursor-pointer"
               >
                 {cat}
               </button>
@@ -247,7 +325,13 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
       <!-- Live Skills Grid -->
       {
         skills.length > 0 && (
-          <div id="live-skills-grid" class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            id="live-skills-grid"
+            class:list={[
+              'mt-8 grid gap-6',
+              skills.length === 1 ? 'max-w-2xl' : 'md:grid-cols-2 lg:grid-cols-3',
+            ]}
+          >
             {skills.map((skill) => (
               <SkillCard skill={skill} />
             ))}
@@ -267,11 +351,9 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
         upcomingSkills.length > 0 && (
           <div class={skills.length > 0 ? 'mt-14' : 'mt-8'}>
             <div class="flex items-center justify-between gap-4">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
-                  {skills.length > 0 ? 'Up Next on the Roadmap' : 'First Skill in Development'}
-                </p>
-              </div>
+              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
+                Up Next on the Roadmap
+              </p>
               <a
                 href="/contribute/"
                 class="text-xs font-semibold text-[var(--color-brand-dark)] hover:underline"
@@ -291,7 +373,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
   </section>
 
   <!-- Architecture / How It Works Section -->
-  <section class="bg-white py-20 sm:py-24">
+  <section class="bg-white py-16 sm:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl">
         <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
@@ -310,7 +392,7 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
         </p>
       </div>
 
-      <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <div class="mt-10 sm:mt-12 grid gap-6 md:grid-cols-3">
         <div class="rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)]/60 p-6 sm:p-7">
           <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
             01 · Open Standard
@@ -327,14 +409,14 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
 
         <div class="rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)]/60 p-6 sm:p-7">
           <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-            02 · One-Command Install
+            02 · Flexible Install
           </span>
-          <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">GitHub or Domain Discovery</h3>
+          <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">CLI, Domain, or Direct Download</h3>
           <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Install directly from <code class="font-mono text-xs text-[var(--color-ink)]">github.com/3f-construction/skills</code>{' '}
-            or from <code class="font-mono text-xs text-[var(--color-ink)]">https://skills.3fconstruction.net</code>{' '}
-            via RFC 8615 <code class="font-mono text-xs text-[var(--color-ink)]">.well-known</code> manifests with
-            SHA-256 verification.
+            Install via <code class="font-mono text-xs text-[var(--color-ink)]">npx skills add 3f-construction/skills</code>,
+            RFC 8615 domain discovery, or grab a ready-to-upload{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">.skill</code> /{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">.zip</code> bundle with zero terminal setup.
           </p>
         </div>
 
@@ -344,10 +426,48 @@ const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b
           </span>
           <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">Built by Builders</h3>
           <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Designed around real general contracting workflows—from Cadcraft shop drawing packages
-            to submittal QA, preconstruction takeoffs, and multifamily renovation execution.
+            Designed around real general contracting workflows—from 11x17 CADCraft shop drawing
+            packages to submittal QA, preconstruction takeoffs, and multifamily renovation execution.
           </p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section (Zero-JS native details + FAQPage JSON-LD) -->
+  <section class="bg-[var(--color-stone-bg)] py-16 sm:py-24 border-t border-[var(--color-stone-border)]">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
+          Frequently Asked Questions
+        </p>
+        <h2 class="mt-2 text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
+          Common Questions About 3F Skills
+        </h2>
+      </div>
+
+      <div class="mt-8 space-y-3">
+        {
+          FAQ_ITEMS.map((item, idx) => (
+            <details
+              open={idx === 0}
+              class="group rounded-2xl border border-[var(--color-stone-border)] bg-white px-5 py-4 sm:px-6 sm:py-5"
+            >
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base sm:text-lg font-bold text-[var(--color-ink)]">
+                <span>{item.question}</span>
+                <span
+                  aria-hidden="true"
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-stone-border)] text-[var(--color-brand-dark)] transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-3 text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)]">
+                {item.answer}
+              </p>
+            </details>
+          ))
+        }
       </div>
     </div>
   </section>

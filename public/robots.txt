@@ -1,4 +1,30 @@
+# 3F Construction Agent Skills — Crawlers & AI Agents Welcome
+# LLM Index: https://skills.3fconstruction.net/llms.txt
+# Full Corpus: https://skills.3fconstruction.net/llms-full.txt
+# Agent Discovery: https://skills.3fconstruction.net/.well-known/agent-skills/index.json
+
 User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://skills.3fconstruction.net/sitemap-index.xml

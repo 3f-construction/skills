@@ -43,6 +43,7 @@ export interface SkillRecord {
   installWellKnown: string;
   rawUrl: string;
   downloadUrl: string;
+  skillFileUrl: string;
   githubUrl: string;
   pageUrl: string;
 }
@@ -124,7 +125,12 @@ function classifyFolder(relPath: string): SkillFileEntry['folder'] {
 function collectSkillFiles(slug: string, rootDir: string, currentDir = rootDir): SkillFileEntry[] {
   const files: SkillFileEntry[] = [];
   for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') {
+    if (
+      entry.name.startsWith('.') ||
+      entry.name === 'node_modules' ||
+      entry.name === '__pycache__' ||
+      entry.name.endsWith('.pyc')
+    ) {
       continue;
     }
     const fullPath = path.join(currentDir, entry.name);
@@ -225,6 +231,7 @@ export function getAllSkills(skillsDir = SKILLS_DIR): SkillRecord[] {
       installWellKnown: `npx skills add ${SITE.url} --skill ${slug}`,
       rawUrl: `/raw/${slug}/SKILL.md`,
       downloadUrl: `/downloads/${slug}.zip`,
+      skillFileUrl: `/downloads/${slug}.skill`,
       githubUrl: `${SITE.githubUrl}/tree/main/skills/${slug}`,
       pageUrl: `/skills/${slug}/`,
     });

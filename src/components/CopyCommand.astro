@@ -11,8 +11,8 @@ const { command, label, variant = 'dark', compact = false } = Astro.props;
 
 <div
   class:list={[
-    'group relative flex items-center justify-between gap-3 rounded-xl border font-mono transition-colors',
-    compact ? 'px-3.5 py-2.5 text-xs' : 'px-4 py-3 text-xs sm:text-sm',
+    'group relative flex min-w-0 max-w-full items-center justify-between gap-2.5 sm:gap-3 rounded-xl border font-mono transition-colors',
+    compact ? 'px-3 py-2.5 text-xs' : 'px-3.5 sm:px-4 py-3 text-xs sm:text-sm',
     variant === 'dark'
       ? 'border-white/15 bg-[var(--color-ink-soft)] text-neutral-100 hover:border-white/25'
       : 'border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] text-[var(--color-ink)] hover:border-[var(--color-brand)]/60',
@@ -24,7 +24,7 @@ const { command, label, variant = 'dark', compact = false } = Astro.props;
         <div
           class:list={[
             'mb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]',
-            variant === 'dark' ? 'text-neutral-400' : 'text-[var(--color-ink-muted)]',
+            variant === 'dark' ? 'text-neutral-300' : 'text-[var(--color-ink-muted)]',
           ]}
         >
           {label}
@@ -51,9 +51,9 @@ const { command, label, variant = 'dark', compact = false } = Astro.props;
     data-copied="false"
     aria-label={`Copy command: ${command}`}
     class:list={[
-      'copy-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-sans text-xs font-semibold transition-colors cursor-pointer',
+      'copy-btn inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-sans text-xs font-semibold transition-colors cursor-pointer',
       variant === 'dark'
-        ? 'border-white/15 bg-white/5 text-neutral-200 hover:border-white/30 hover:bg-white/10 hover:text-white'
+        ? 'border-white/20 bg-white/5 text-neutral-100 hover:border-white/35 hover:bg-white/10 hover:text-white'
         : 'border-[var(--color-stone-border)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand-dark)]',
     ]}
   >

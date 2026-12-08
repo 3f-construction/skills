@@ -2,45 +2,97 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import { SITE, SUPPORTED_AGENTS } from '../data/site';
+
+const docsStructuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'HowTo',
+      name: 'How to Install 3F Construction Agent Skills',
+      description:
+        'Install 3F Construction Agent Skills using npx skills on macOS, Windows, or Linux, or download .skill/.zip archives without a terminal.',
+      step: [
+        {
+          '@type': 'HowToStep',
+          name: 'Choose CLI or Direct Download',
+          text: 'For Claude Code, Codex, Antigravity, Cursor, or Gemini CLI, ensure Node.js is installed (npx is included with Node.js). For Claude Desktop or Claude.ai, download the .skill file directly without Node.js.',
+        },
+        {
+          '@type': 'HowToStep',
+          name: 'Run npx skills add 3f-construction/skills',
+          text: 'Run npx skills add 3f-construction/skills in Terminal (macOS/Linux) or PowerShell (Windows). The skills CLI resolves owner/repo shorthand automatically to github.com/3f-construction/skills.',
+        },
+        {
+          '@type': 'HowToStep',
+          name: 'Verify Skill Availability',
+          text: 'Restart your agent if needed and invoke the skill by task or name.',
+        },
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '3F Skills', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Install & Docs', item: `${SITE.url}/docs/` },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="Install & Usage Guide"
-  description="How to install and use 3F Construction Agent Skills with Claude Code, Codex, Antigravity, Cursor, Gemini CLI, and OpenCode."
+  description="How to install and use 3F Construction Agent Skills on Mac and Windows with Claude Code, Claude Desktop (.skill), Codex, Antigravity, Cursor, Gemini CLI, and OpenCode."
   transparentHeader={false}
+  ogType="article"
+  structuredData={docsStructuredData}
 >
-  <section class="pt-32 pb-16 sm:pt-36 sm:pb-20 bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
+  <section class="pt-32 pb-14 sm:pt-40 sm:pb-20 bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
         Documentation
       </p>
-      <h1 class="mt-3 text-4xl font-bold text-[var(--color-ink)] sm:text-5xl">
+      <h1 class="mt-3 text-3xl font-bold text-[var(--color-ink)] sm:text-5xl">
         Installing 3F Agent Skills
       </h1>
       <p class="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)] sm:text-lg">
         All skills hosted at <code class="font-mono text-sm text-[var(--color-ink)]">{SITE.domain}</code>{' '}
         follow the open <a href="https://agentskills.io" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--color-ink)] underline decoration-[var(--color-brand)] decoration-2 underline-offset-4 hover:text-[var(--color-brand-dark)]">Agent Skills</a>{' '}
-        specification. Install them with a single command, download a zip archive, or let your agent
-        discover them automatically.
+        specification. Install them with one command on Mac or Windows, upload a <code class="font-mono text-sm text-[var(--color-ink)]">.skill</code>{' '}
+        file into Claude Desktop with zero terminal commands, or let agents discover them automatically.
       </p>
     </div>
   </section>
 
-  <section class="bg-white py-16 sm:py-20">
+  <section class="bg-white py-14 sm:py-20">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-14">
       <!-- Method 1 -->
       <div class="space-y-4">
         <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-          Method 01 · Recommended
+          Method 01 · CLI (Recommended for Developers)
         </span>
         <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
-          Install via the <code class="font-mono text-xl">skills</code> CLI
+          Install via the <code class="font-mono text-xl">npx skills</code> CLI
         </h2>
         <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
-          The open <code class="font-mono text-sm text-[var(--color-ink)]">npx skills</code> CLI detects your
-          installed AI coding agents and installs the selected skill folders directly into the right
-          project or global directory.
+          The open-source <code class="font-mono text-sm text-[var(--color-ink)]">skills</code> CLI
+          automatically resolves <code class="font-mono text-sm text-[var(--color-ink)]">owner/repo</code>{' '}
+          shorthand to GitHub (<code class="font-mono text-sm text-[var(--color-ink)]">github.com/3f-construction/skills</code>),
+          scans <code class="font-mono text-sm text-[var(--color-ink)]">skills/*/SKILL.md</code>, and installs
+          your selected skill directly into your AI coding agent’s folder.
         </p>
+
+        <div class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4 text-sm text-[var(--color-ink-muted)] space-y-1.5">
+          <p>
+            <strong class="text-[var(--color-ink)]">Prerequisites (Mac, Windows PC &amp; Linux):</strong>{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">npx</code> is bundled automatically with{' '}
+            <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--color-brand-dark)] underline underline-offset-2">
+              Node.js
+            </a>{' '}
+            (v18+)—you do not install <code class="font-mono text-xs text-[var(--color-ink)]">npx</code>{' '}
+            separately. It runs identically in macOS Terminal, Linux shells, and Windows PowerShell or Command Prompt.
+          </p>
+        </div>
 
         <div class="space-y-3 pt-2">
           <CopyCommand
@@ -49,7 +101,7 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
             variant="dark"
           />
           <CopyCommand
-            command={`npx skills add ${SITE.githubRepo} --skill <skill-slug>`}
+            command={`npx skills add ${SITE.githubRepo} --skill 3fc-shop-drawings`}
             label="Install a specific skill into your current project"
             variant="light"
           />
@@ -60,7 +112,7 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
           />
           <CopyCommand
             command={`npx skills add ${SITE.githubRepo} -g`}
-            label="Install globally across all projects"
+            label="Install globally across all projects on your machine"
             variant="light"
           />
         </div>
@@ -69,22 +121,30 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
       <!-- Method 2 -->
       <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
         <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
-          Method 02 · Manual / Offline
+          Method 02 · No Terminal / Claude Desktop &amp; Manual
         </span>
         <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
-          Download &amp; Extract a Skill Archive
+          Download <code class="font-mono text-xl">.skill</code> or <code class="font-mono text-xl">.zip</code> Bundle
         </h2>
         <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
-          Every skill page provides a self-contained <code class="font-mono text-sm text-[var(--color-ink)]">.zip</code>{' '}
-          archive containing <code class="font-mono text-sm text-[var(--color-ink)]">SKILL.md</code> plus any
-          bundled <code class="font-mono text-sm text-[var(--color-ink)]">scripts/</code>,{' '}
-          <code class="font-mono text-sm text-[var(--color-ink)]">references/</code>, and{' '}
-          <code class="font-mono text-sm text-[var(--color-ink)]">assets/</code>. Unzip it into your agent’s
-          skills folder:
+          Don’t have Node.js installed? Every skill page offers two ready-to-use downloads built from
+          the exact same files:
         </p>
+        <ul class="list-disc pl-5 space-y-2 text-base text-[var(--color-ink-muted)]">
+          <li>
+            <strong class="text-[var(--color-ink)]">Claude Desktop / Claude.ai:</strong> Download the{' '}
+            <code class="font-mono text-sm text-[var(--color-ink)]">.skill</code> file and upload it directly
+            in Claude’s Skills settings—no terminal or Node.js required.
+          </li>
+          <li>
+            <strong class="text-[var(--color-ink)]">Manual / Offline Extract:</strong> Download the{' '}
+            <code class="font-mono text-sm text-[var(--color-ink)]">.zip</code> archive and unzip it into your
+            agent’s skills folder:
+          </li>
+        </ul>
 
-        <div class="overflow-hidden rounded-2xl border border-[var(--color-stone-border)]">
-          <table class="w-full text-left text-sm">
+        <div class="overflow-x-auto rounded-2xl border border-[var(--color-stone-border)]">
+          <table class="w-full min-w-[420px] text-left text-sm">
             <thead class="bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
               <tr>
                 <th class="px-5 py-3 font-semibold text-[var(--color-ink)]">Agent</th>
@@ -122,7 +182,7 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
 
         <ul class="space-y-3 text-sm">
           <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
-            <a href="/.well-known/agent-skills/index.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+            <a href="/.well-known/agent-skills/index.json" class="break-all font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
               /.well-known/agent-skills/index.json
             </a>
             <p class="mt-1 text-[var(--color-ink-muted)]">
@@ -130,7 +190,7 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
             </p>
           </li>
           <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
-            <a href="/.well-known/skills/index.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+            <a href="/.well-known/skills/index.json" class="break-all font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
               /.well-known/skills/index.json
             </a>
             <p class="mt-1 text-[var(--color-ink-muted)]">
@@ -138,6 +198,10 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
             </p>
           </li>
           <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
+            <a href="/llms/catalog.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /llms/catalog.json
+            </a>{' '}
+            &amp;{' '}
             <a href="/catalog.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
               /catalog.json
             </a>
@@ -148,6 +212,10 @@ import { SITE, SUPPORTED_AGENTS } from '../data/site';
           <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
             <a href="/llms.txt" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
               /llms.txt
+            </a>
+            ,{' '}
+            <a href="/llm.txt" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /llm.txt
             </a>{' '}
             &amp;{' '}
             <a href="/llms-full.txt" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">

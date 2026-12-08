@@ -1,0 +1,22 @@
+{
+  "name": "3F Construction Agent Skills",
+  "short_name": "3F Skills",
+  "description": "Open Agent Skills for construction, CAD, and shop drawing workflows by 3F Construction.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

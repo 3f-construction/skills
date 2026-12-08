@@ -4,12 +4,12 @@ import CopyCommand from '../components/CopyCommand.astro';
 import { SITE } from '../data/site';
 
 const sampleFrontmatter = `---
-name: cadcraft-shop-drawings
-description: Create fabrication-ready shop drawings with Cadcraft, including sheet setup, dimensioning, callouts, and submittal QA checks.
+name: 3fc-shop-drawings
+description: Draft 3F Construction shop drawings as DWG + PDF in 11x17 format with the 3FC title block using CADCraft.
 license: MIT
-compatibility: Works with Claude Code, Codex, Antigravity, Cursor, and Gemini CLI.
+compatibility: Requires CADCraft MCP server and Python 3 (ezdxf, matplotlib).
 metadata:
-  title: "Shop Drawings with Cadcraft"
+  title: "3F Construction Shop Drawings"
   author: "3F Construction"
   version: "1.0.0"
   category: "CAD & Shop Drawings"
@@ -18,33 +18,61 @@ metadata:
     - cadcraft
     - submittals
   tools:
-    - Cadcraft
+    - CADCraft MCP
+    - Python
 ---`;
+
+const contributeStructuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'HowTo',
+      name: 'How to Add a Skill to the 3F Construction Skills Registry',
+      description:
+        'Scaffold, validate, preview, and publish a new agentskills.io bundle in github.com/3f-construction/skills.',
+      step: [
+        { '@type': 'HowToStep', name: 'Scaffold skill folder', text: 'Run npm run new:skill -- <skill-slug>' },
+        { '@type': 'HowToStep', name: 'Author frontmatter and instructions', text: 'Fill SKILL.md and optional references/, scripts/, and assets/ folders.' },
+        { '@type': 'HowToStep', name: 'Validate and preview', text: 'Run npm run validate:skills and npm run build before opening a PR.' },
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '3F Skills', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Contribute', item: `${SITE.url}/contribute/` },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="Contribute a Skill"
   description="How to author, validate, and publish a new Agent Skill to github.com/3f-construction/skills and skills.3fconstruction.net."
   transparentHeader={false}
+  ogType="article"
+  structuredData={contributeStructuredData}
 >
-  <section class="pt-32 pb-16 sm:pt-36 sm:pb-20 bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
+  <section class="pt-32 pb-14 sm:pt-40 sm:pb-20 bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
         Authoring &amp; Publishing
       </p>
-      <h1 class="mt-3 text-4xl font-bold text-[var(--color-ink)] sm:text-5xl">
+      <h1 class="mt-3 text-3xl font-bold text-[var(--color-ink)] sm:text-5xl">
         Add a Skill to the Registry
       </h1>
       <p class="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)] sm:text-lg">
         This repository uses a single-source-of-truth workflow: add a compliant folder under{' '}
         <code class="font-mono text-sm text-[var(--color-ink)]">skills/&lt;slug&gt;/</code>, push to{' '}
-        <code class="font-mono text-sm text-[var(--color-ink)]">main</code>, and Cloudflare automatically
-        rebuilds the site, zip bundles, and discovery manifests.
+        <code class="font-mono text-sm text-[var(--color-ink)]">main</code>, and Cloudflare rebuilds
+        the site, <code class="font-mono text-sm text-[var(--color-ink)]">.skill</code>/<code class="font-mono text-sm text-[var(--color-ink)]">.zip</code> bundles,
+        and discovery manifests automatically.
       </p>
     </div>
   </section>
 
-  <section class="bg-white py-16 sm:py-20">
+  <section class="bg-white py-14 sm:py-20">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-12">
       <!-- Step 1 -->
       <div class="space-y-4">
@@ -57,12 +85,12 @@ metadata:
           inside <code class="font-mono text-sm text-[var(--color-ink)]">skills/</code>:
         </p>
         <CopyCommand
-          command="npm run new:skill -- cadcraft-shop-drawings"
+          command="npm run new:skill -- my-construction-skill"
           label="Scaffold new skill"
           variant="dark"
         />
         <pre class="overflow-x-auto rounded-xl bg-[var(--color-ink)] p-5 font-mono text-xs leading-relaxed text-neutral-200"><code>skills/
-└── cadcraft-shop-drawings/
+└── my-construction-skill/
     ├── SKILL.md          # Required: YAML frontmatter + concise workflow (&lt;500 lines)
     ├── references/       # Optional: detailed standards, code tables, checklists
     ├── scripts/          # Optional: deterministic CLI / Python / Node helpers

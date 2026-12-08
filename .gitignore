@@ -6,11 +6,17 @@ dist/
 .astro/
 .wrangler/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Generated skill distribution artifacts (rebuilt on dev/build from skills/)
 public/.well-known/
 public/raw/
 public/downloads/
+public/llms/
 public/llms.txt
+public/llm.txt
 public/llms-full.txt
 public/catalog.json
 

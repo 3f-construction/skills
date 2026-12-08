@@ -26,11 +26,11 @@ const navLinks = [
       : 'bg-white/95 backdrop-blur-md text-[var(--color-ink)] border-b border-[var(--color-stone-border)]',
   ]}
 >
-  <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
     <!-- Brand Lockup -->
     <a
       href="/"
-      class="relative z-10 inline-flex min-h-[44px] items-center gap-3 shrink-0 focus-visible:rounded"
+      class="relative z-10 inline-flex min-h-[48px] items-center gap-2.5 sm:gap-3.5 shrink-0 focus-visible:rounded"
       aria-label="3F Construction Skills Home"
     >
       <img
@@ -38,10 +38,11 @@ const navLinks = [
         alt="3F Construction"
         width="400"
         height="93"
-        loading="eager"
+        loading={transparent ? 'lazy' : 'eager'}
+        fetchpriority={transparent ? 'auto' : 'high'}
         decoding="async"
         class:list={[
-          'header-logo-dark h-7 sm:h-9 w-auto transition-opacity duration-200',
+          'header-logo-dark h-9 sm:h-11 lg:h-12 w-auto transition-opacity duration-200',
           transparent ? 'hidden' : 'block',
         ]}
       />
@@ -50,19 +51,20 @@ const navLinks = [
         alt="3F Construction"
         width="400"
         height="93"
-        loading="eager"
+        loading={transparent ? 'eager' : 'lazy'}
+        fetchpriority={transparent ? 'high' : 'auto'}
         decoding="async"
         class:list={[
-          'header-logo-white h-7 sm:h-9 w-auto transition-opacity duration-200',
+          'header-logo-white h-9 sm:h-11 lg:h-12 w-auto transition-opacity duration-200',
           transparent ? 'block' : 'hidden',
         ]}
       />
       <span
-        class="header-divider h-5 w-px bg-current opacity-20"
+        class="header-divider h-6 sm:h-7 w-px bg-current opacity-25"
         aria-hidden="true"
       />
       <span
-        class="header-badge inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+        class="header-badge inline-flex items-center rounded-full border px-2.5 sm:px-3 py-0.5 sm:py-1 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em]"
       >
         Skills
       </span>
@@ -92,7 +94,7 @@ const navLinks = [
         href={SITE.parentUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="nav-link inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium tracking-wide transition-colors opacity-80 hover:opacity-100"
+        class="nav-link hidden lg:inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium tracking-wide transition-colors opacity-85 hover:opacity-100"
       >
         <span>3fconstruction.net</span>
         <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -113,7 +115,7 @@ const navLinks = [
         href={SITE.githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="ml-2 inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-[var(--color-brand-deep)]"
+        class="ml-2 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-sm transition-colors hover:bg-[var(--color-brand-deep)]"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path
@@ -130,7 +132,7 @@ const navLinks = [
     <button
       id="mobile-menu-toggle"
       type="button"
-      class="inline-flex h-11 w-11 items-center justify-center rounded-lg md:hidden transition-colors hover:bg-black/5"
+      class="inline-flex h-12 w-12 items-center justify-center rounded-lg md:hidden transition-colors hover:bg-white/10"
       aria-label="Toggle navigation menu"
       aria-expanded="false"
       aria-controls="mobile-nav-drawer"
@@ -155,7 +157,7 @@ const navLinks = [
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               class:list={[
-                'flex min-h-[44px] items-center rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
+                'flex min-h-[48px] items-center rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors',
                 isActive
                   ? 'bg-[var(--color-brand-tint)] text-[var(--color-brand-dark)] font-semibold'
                   : 'text-[var(--color-ink)] hover:bg-[var(--color-stone-bg)]',
@@ -170,7 +172,7 @@ const navLinks = [
         href={SITE.parentUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="flex min-h-[44px] items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-stone-bg)] hover:text-[var(--color-ink)]"
+        class="flex min-h-[48px] items-center justify-between rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-stone-bg)] hover:text-[var(--color-ink)]"
       >
         <span>3fconstruction.net</span>
         <span aria-hidden="true">↗</span>
@@ -180,7 +182,7 @@ const navLinks = [
           href={SITE.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-deep)]"
+          class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-deep)]"
         >
           <span>View on GitHub</span>
         </a>
@@ -201,13 +203,13 @@ const navLinks = [
   }
 
   #site-header[data-solid='false'] .header-badge {
-    border-color: rgba(255, 133, 71, 0.45);
-    background-color: rgba(242, 97, 34, 0.14);
+    border-color: rgba(255, 133, 71, 0.5);
+    background-color: rgba(242, 97, 34, 0.16);
     color: var(--color-brand-light);
   }
 
   #site-header[data-solid='true'] .header-badge {
-    border-color: rgba(194, 65, 12, 0.25);
+    border-color: rgba(194, 65, 12, 0.28);
     background-color: var(--color-brand-tint);
     color: var(--color-brand-dark);
   }

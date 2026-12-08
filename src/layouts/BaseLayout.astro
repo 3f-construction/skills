@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import urbanistLatinWoff2 from '@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2?url';
+import publicSansLatinWoff2 from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../data/site';
@@ -9,6 +11,10 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   transparentHeader?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
+  keywords?: string;
   structuredData?: Record<string, unknown>;
 }
 
@@ -17,6 +23,10 @@ const {
   description = SITE.description,
   canonicalPath = Astro.url.pathname,
   transparentHeader = false,
+  ogType = 'website',
+  ogImage = `${SITE.url}/og-default.png`,
+  ogImageAlt = '3F Construction Agent Skills — Open Agent Skills for Construction & CAD Workflows',
+  keywords = '3F Construction, Agent Skills, agentskills.io, AI coding agent skills, AEC AI skills, construction automation, Cadcraft shop drawings, Claude Code skills, Codex skills, Cursor skills',
   structuredData,
 } = Astro.props;
 
@@ -31,7 +41,22 @@ const defaultJsonLd = {
       '@id': `${SITE.parentUrl}/#organization`,
       name: SITE.organization,
       url: SITE.parentUrl,
-      sameAs: [SITE.githubUrl, `https://github.com/${SITE.githubOrg}`],
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE.url}/favicon.png`,
+        width: 512,
+        height: 512,
+      },
+      telephone: '+1-312-296-4855',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '202 N. Justine Street',
+        addressLocality: 'Chicago',
+        addressRegion: 'IL',
+        postalCode: '60607',
+        addressCountry: 'US',
+      },
+      sameAs: [SITE.githubUrl, `https://github.com/${SITE.githubOrg}`, SITE.parentUrl],
     },
     {
       '@type': 'WebSite',
@@ -39,6 +64,7 @@ const defaultJsonLd = {
       name: SITE.name,
       url: SITE.url,
       description: SITE.description,
+      inLanguage: 'en-US',
       publisher: { '@id': `${SITE.parentUrl}/#organization` },
     },
   ],
@@ -55,35 +81,53 @@ const jsonLd = structuredData ?? defaultJsonLd;
     <meta name="theme-color" content="#0f1115" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content={SITE.organization} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href={canonicalUrl} />
 
-    <!-- Favicons -->
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <!-- Preload critical Latin variable fonts to eliminate FOIT/CLS and accelerate LCP -->
+    <link rel="preload" href={urbanistLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={publicSansLatinWoff2} as="font" type="font/woff2" crossorigin />
+
+    <!-- Favicons & Web App Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph -->
     <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Agent & LLM Discovery (RFC 8615 + llms.txt) -->
+    <!-- Agent & LLM Discovery (RFC 8615 + llms.txt + 3F catalog convention) -->
     <link rel="alternate" type="application/json" href="/.well-known/agent-skills/index.json" title="Agent Skills Discovery Index (v0.2.0)" />
     <link rel="alternate" type="application/json" href="/.well-known/skills/index.json" title="Well-Known Skills Index (v0.1.0)" />
-    <link rel="alternate" type="application/json" href="/catalog.json" title="3F Construction Skills Structured JSON Catalog" />
+    <link rel="alternate" type="application/json" href="/llms/catalog.json" title="3F Construction Skills Structured JSON Catalog" />
+    <link rel="alternate" type="application/json" href="/catalog.json" title="3F Construction Skills JSON Catalog" />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="3F Construction Skills LLM Index" />
-    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="3F Construction Skills Full Corpus" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="3F Construction Skills Full Markdown Knowledge Base" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 
-    <!-- Structured Data -->
+    <!-- Structured Data (JSON-LD) -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="min-h-screen flex flex-col bg-white text-[var(--color-ink)]">
