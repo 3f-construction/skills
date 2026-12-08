@@ -8,6 +8,7 @@
     "dev": "node scripts/build-skills-artifacts.mjs && astro dev",
     "build": "node scripts/validate-skills.mjs && node scripts/build-skills-artifacts.mjs && astro build",
     "preview": "astro preview",
+    "deploy": "npm run build && npx wrangler deploy",
     "check": "astro check",
     "validate:skills": "node scripts/validate-skills.mjs",
     "build:artifacts": "node scripts/build-skills-artifacts.mjs",
