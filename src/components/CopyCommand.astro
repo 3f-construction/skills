@@ -1,0 +1,74 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+  variant?: 'dark' | 'light';
+  compact?: boolean;
+}
+
+const { command, label, variant = 'dark', compact = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    'group relative flex items-center justify-between gap-3 rounded-xl border font-mono transition-colors',
+    compact ? 'px-3.5 py-2.5 text-xs' : 'px-4 py-3 text-xs sm:text-sm',
+    variant === 'dark'
+      ? 'border-white/15 bg-[var(--color-ink-soft)] text-neutral-100 hover:border-white/25'
+      : 'border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] text-[var(--color-ink)] hover:border-[var(--color-brand)]/60',
+  ]}
+>
+  <div class="min-w-0 flex-1 overflow-x-auto">
+    {
+      label && (
+        <div
+          class:list={[
+            'mb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]',
+            variant === 'dark' ? 'text-neutral-400' : 'text-[var(--color-ink-muted)]',
+          ]}
+        >
+          {label}
+        </div>
+      )
+    }
+    <div class="flex items-center gap-2 whitespace-nowrap">
+      <span
+        class:list={[
+          'select-none font-bold',
+          variant === 'dark' ? 'text-[var(--color-brand-light)]' : 'text-[var(--color-brand-dark)]',
+        ]}
+        aria-hidden="true"
+      >
+        $
+      </span>
+      <code class="select-all">{command}</code>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    data-copy-command={command}
+    data-copied="false"
+    aria-label={`Copy command: ${command}`}
+    class:list={[
+      'copy-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-sans text-xs font-semibold transition-colors cursor-pointer',
+      variant === 'dark'
+        ? 'border-white/15 bg-white/5 text-neutral-200 hover:border-white/30 hover:bg-white/10 hover:text-white'
+        : 'border-[var(--color-stone-border)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand-dark)]',
+    ]}
+  >
+    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
+      <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
+    </svg>
+    <span data-copy-label>Copy</span>
+  </button>
+</div>
+
+<style>
+  .copy-btn[data-copied='true'] {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand-dark);
+    color: #ffffff;
+  }
+</style>

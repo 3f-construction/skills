@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { SITE, SUPPORTED_AGENTS } from '../data/site';
+---
+
+<BaseLayout
+  title="Install & Usage Guide"
+  description="How to install and use 3F Construction Agent Skills with Claude Code, Codex, Antigravity, Cursor, Gemini CLI, and OpenCode."
+  transparentHeader={false}
+>
+  <section class="pt-32 pb-16 sm:pt-36 sm:pb-20 bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
+        Documentation
+      </p>
+      <h1 class="mt-3 text-4xl font-bold text-[var(--color-ink)] sm:text-5xl">
+        Installing 3F Agent Skills
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)] sm:text-lg">
+        All skills hosted at <code class="font-mono text-sm text-[var(--color-ink)]">{SITE.domain}</code>{' '}
+        follow the open <a href="https://agentskills.io" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--color-ink)] underline decoration-[var(--color-brand)] decoration-2 underline-offset-4 hover:text-[var(--color-brand-dark)]">Agent Skills</a>{' '}
+        specification. Install them with a single command, download a zip archive, or let your agent
+        discover them automatically.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-14">
+      <!-- Method 1 -->
+      <div class="space-y-4">
+        <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+          Method 01 · Recommended
+        </span>
+        <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+          Install via the <code class="font-mono text-xl">skills</code> CLI
+        </h2>
+        <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
+          The open <code class="font-mono text-sm text-[var(--color-ink)]">npx skills</code> CLI detects your
+          installed AI coding agents and installs the selected skill folders directly into the right
+          project or global directory.
+        </p>
+
+        <div class="space-y-3 pt-2">
+          <CopyCommand
+            command={`npx skills add ${SITE.githubRepo}`}
+            label="Browse & install interactively from GitHub"
+            variant="dark"
+          />
+          <CopyCommand
+            command={`npx skills add ${SITE.githubRepo} --skill <skill-slug>`}
+            label="Install a specific skill into your current project"
+            variant="light"
+          />
+          <CopyCommand
+            command={`npx skills add ${SITE.url}`}
+            label="Install directly from skills.3fconstruction.net (RFC 8615 discovery)"
+            variant="light"
+          />
+          <CopyCommand
+            command={`npx skills add ${SITE.githubRepo} -g`}
+            label="Install globally across all projects"
+            variant="light"
+          />
+        </div>
+      </div>
+
+      <!-- Method 2 -->
+      <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
+        <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+          Method 02 · Manual / Offline
+        </span>
+        <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+          Download &amp; Extract a Skill Archive
+        </h2>
+        <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Every skill page provides a self-contained <code class="font-mono text-sm text-[var(--color-ink)]">.zip</code>{' '}
+          archive containing <code class="font-mono text-sm text-[var(--color-ink)]">SKILL.md</code> plus any
+          bundled <code class="font-mono text-sm text-[var(--color-ink)]">scripts/</code>,{' '}
+          <code class="font-mono text-sm text-[var(--color-ink)]">references/</code>, and{' '}
+          <code class="font-mono text-sm text-[var(--color-ink)]">assets/</code>. Unzip it into your agent’s
+          skills folder:
+        </p>
+
+        <div class="overflow-hidden rounded-2xl border border-[var(--color-stone-border)]">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-[var(--color-stone-bg)] border-b border-[var(--color-stone-border)]">
+              <tr>
+                <th class="px-5 py-3 font-semibold text-[var(--color-ink)]">Agent</th>
+                <th class="px-5 py-3 font-semibold text-[var(--color-ink)]">Project Skills Directory</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--color-stone-border)]">
+              {
+                SUPPORTED_AGENTS.map((agent) => (
+                  <tr>
+                    <td class="px-5 py-3 font-medium text-[var(--color-ink)]">{agent.name}</td>
+                    <td class="px-5 py-3 font-mono text-xs text-[var(--color-ink-muted)]">
+                      {agent.dir}&lt;skill-slug&gt;/SKILL.md
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Method 3 -->
+      <div class="space-y-4 border-t border-[var(--color-stone-border)] pt-12">
+        <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+          Method 03 · Programmatic &amp; AI Crawlers
+        </span>
+        <h2 class="text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+          Machine-Readable Discovery Endpoints
+        </h2>
+        <p class="text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Every build publishes standards-compliant JSON and Markdown feeds with CORS enabled so
+          autonomous agents, registries, and internal tooling can inspect or verify skills directly:
+        </p>
+
+        <ul class="space-y-3 text-sm">
+          <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
+            <a href="/.well-known/agent-skills/index.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /.well-known/agent-skills/index.json
+            </a>
+            <p class="mt-1 text-[var(--color-ink-muted)]">
+              RFC 8615 Agent Skills Discovery v0.2.0 manifest with SHA-256 integrity digests.
+            </p>
+          </li>
+          <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
+            <a href="/.well-known/skills/index.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /.well-known/skills/index.json
+            </a>
+            <p class="mt-1 text-[var(--color-ink-muted)]">
+              Well-Known Skills v0.1.0 file-list index used by CLI URL installers.
+            </p>
+          </li>
+          <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
+            <a href="/catalog.json" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /catalog.json
+            </a>
+            <p class="mt-1 text-[var(--color-ink-muted)]">
+              Rich JSON catalog containing categories, tools, tags, file manifests, and archive URLs.
+            </p>
+          </li>
+          <li class="rounded-xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] p-4">
+            <a href="/llms.txt" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /llms.txt
+            </a>{' '}
+            &amp;{' '}
+            <a href="/llms-full.txt" class="font-mono font-semibold text-[var(--color-brand-dark)] hover:underline">
+              /llms-full.txt
+            </a>
+            <p class="mt-1 text-[var(--color-ink-muted)]">
+              Markdown skill index and full concatenated corpus for LLM ingestion.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

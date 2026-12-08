@@ -1,0 +1,245 @@
+@import "tailwindcss";
+@import "@fontsource-variable/urbanist";
+@import "@fontsource-variable/public-sans";
+
+@theme {
+  --font-display: "Urbanist Variable", "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* 3F Construction Brand & Surface Tokens — synced with 3fconstruction.net */
+  --color-brand: #f26122;
+  --color-brand-light: #ff8547;
+  --color-brand-dark: #c2410c;
+  --color-brand-deep: #9a3412;
+  --color-brand-tint: #fff4ee;
+
+  --color-ink: #0f1115;
+  --color-ink-soft: #1a1d24;
+  --color-ink-muted: #525866;
+
+  --color-stone-bg: #f6f5f2;
+  --color-stone-border: #e5e2dc;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-dark);
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* Skill Markdown Prose Styling */
+.skill-prose {
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.skill-prose > *:first-child {
+  margin-top: 0;
+}
+
+.skill-prose h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.skill-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-top: 2.25rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-stone-border);
+  line-height: 1.25;
+  scroll-margin-top: 6rem;
+}
+
+.skill-prose h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.3;
+  scroll-margin-top: 6rem;
+}
+
+.skill-prose h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.skill-prose p {
+  margin-top: 0.875rem;
+  margin-bottom: 0.875rem;
+}
+
+.skill-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.skill-prose a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease;
+}
+
+.skill-prose a:hover {
+  color: var(--color-brand-dark);
+}
+
+.skill-prose ul,
+.skill-prose ol {
+  margin-top: 0.875rem;
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+
+.skill-prose ul {
+  list-style-type: disc;
+}
+
+.skill-prose ol {
+  list-style-type: decimal;
+}
+
+.skill-prose li {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+.skill-prose li::marker {
+  color: var(--color-brand-dark);
+}
+
+.skill-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--color-brand);
+  background-color: var(--color-stone-bg);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: var(--color-ink);
+}
+
+.skill-prose blockquote p {
+  margin: 0;
+}
+
+.skill-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--color-ink);
+  background-color: var(--color-stone-bg);
+  border: 1px solid var(--color-stone-border);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.4rem;
+}
+
+.skill-prose pre {
+  margin: 1.25rem 0;
+  padding: 1.125rem 1.25rem;
+  border-radius: 0.875rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--color-ink) !important;
+}
+
+.skill-prose pre code {
+  font-family: var(--font-mono);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.skill-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+}
+
+.skill-prose thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-ink);
+  background-color: var(--color-stone-bg);
+  border-bottom: 1px solid var(--color-stone-border);
+  padding: 0.65rem 0.875rem;
+}
+
+.skill-prose tbody td {
+  padding: 0.65rem 0.875rem;
+  border-bottom: 1px solid var(--color-stone-border);
+  vertical-align: top;
+}
+
+.skill-prose hr {
+  border-top: 1px solid var(--color-stone-border);
+  margin: 2rem 0;
+}

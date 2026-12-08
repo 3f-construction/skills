@@ -1,0 +1,447 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import SkillCard from '../components/SkillCard.astro';
+import RoadmapCard from '../components/RoadmapCard.astro';
+import { getAllSkills } from '../lib/skills';
+import { ROADMAP_SKILLS } from '../data/roadmap';
+import { SITE, SUPPORTED_AGENTS } from '../data/site';
+
+const skills = getAllSkills();
+const liveSlugs = new Set(skills.map((s) => s.slug));
+const upcomingSkills = ROADMAP_SKILLS.filter((item) => !liveSlugs.has(item.slug));
+const categories = Array.from(new Set(skills.map((s) => s.category))).sort((a, b) =>
+  a.localeCompare(b)
+);
+---
+
+<BaseLayout title={SITE.name} description={SITE.description} transparentHeader={true}>
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-[var(--color-ink)] text-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28">
+    <!-- Subtle architectural drafting grid + warm 3F brand glow -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 opacity-[0.14]"
+      style="background-image: linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px); background-size: 56px 56px;"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 right-0 h-[480px] w-[480px] rounded-full blur-3xl opacity-20"
+      style="background: radial-gradient(circle, var(--color-brand) 0%, transparent 70%);"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--color-ink)] to-transparent"
+    >
+    </div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7">
+          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-light)] sm:text-xs sm:tracking-[0.22em]">
+            {SITE.tagline}
+          </p>
+          <h1 class="mt-4 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
+            Open Agent Skills for Construction &amp; CAD Workflows
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+            Practical, field-tested AI agent skills published by{' '}
+            <a
+              href={SITE.parentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-white underline decoration-[var(--color-brand)] decoration-2 underline-offset-4 hover:text-[var(--color-brand-light)]"
+            >
+              3F Construction
+            </a>
+            —built on the open <code class="font-mono text-sm text-[var(--color-brand-light)]">agentskills.io</code>{' '}
+            standard so teams across AEC can install them in one command.
+          </p>
+
+          <!-- Primary Install Command -->
+          <div class="mt-8 max-w-xl space-y-2.5">
+            <CopyCommand
+              command={`npx skills add ${SITE.githubRepo}`}
+              label="Install via GitHub"
+              variant="dark"
+            />
+            <p class="text-xs text-neutral-400">
+              Or install directly from this domain:{' '}
+              <code class="font-mono text-neutral-200">npx skills add {SITE.url}</code>
+            </p>
+          </div>
+
+          <!-- CTAs -->
+          <div class="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+            <a
+              href="#skills-registry"
+              class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[var(--color-brand-deep)]"
+            >
+              <span>Browse Skills</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </a>
+            <a
+              href="/docs/"
+              class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+            >
+              <span>Install &amp; Setup Guide</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Spec / Compatibility Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-white/12 bg-[var(--color-ink-soft)]/90 p-6 shadow-2xl backdrop-blur-sm sm:p-7">
+            <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--color-brand-light)]">
+                  Registry Status
+                </p>
+                <p class="mt-1 font-display text-lg font-bold text-white">
+                  {SITE.domain}
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Active
+              </span>
+            </div>
+
+            <dl class="mt-5 grid grid-cols-2 gap-4">
+              <div class="rounded-xl border border-white/10 bg-black/30 p-3.5">
+                <dt class="text-xs text-neutral-400">Published Skills</dt>
+                <dd class="mt-1 font-display text-2xl font-bold text-white">{skills.length}</dd>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-black/30 p-3.5">
+                <dt class="text-xs text-neutral-400">In Development</dt>
+                <dd class="mt-1 font-display text-2xl font-bold text-[var(--color-brand-light)]">
+                  {upcomingSkills.length}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                Compatible Agents
+              </p>
+              <div class="mt-2.5 flex flex-wrap gap-2">
+                {
+                  SUPPORTED_AGENTS.map((agent) => (
+                    <span class="inline-flex items-center rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-neutral-200">
+                      {agent.name}
+                    </span>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="mt-5 border-t border-white/10 pt-4 text-xs text-neutral-400">
+              <p class="font-semibold text-neutral-200">Built-In Machine Discovery</p>
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+                <a href="/.well-known/agent-skills/index.json" class="text-[var(--color-brand-light)] hover:underline">
+                  .well-known/agent-skills
+                </a>
+                <a href="/catalog.json" class="text-[var(--color-brand-light)] hover:underline">
+                  catalog.json
+                </a>
+                <a href="/llms.txt" class="text-[var(--color-brand-light)] hover:underline">
+                  llms.txt
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Registry Section -->
+  <section
+    id="skills-registry"
+    class="bg-[var(--color-stone-bg)] py-20 sm:py-24 border-y border-[var(--color-stone-border)]"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
+            Skill Directory
+          </p>
+          <h2 class="mt-2 text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
+            {skills.length > 0 ? 'Published Agent Skills' : 'Ready for Launch'}
+          </h2>
+          <p class="mt-3 max-w-2xl text-base text-[var(--color-ink-muted)]">
+            {
+              skills.length > 0
+                ? 'Every skill in this catalog is sourced directly from /skills in GitHub, validated against the agentskills.io specification, and packaged for instant CLI or manual installation.'
+                : 'The hosting framework, CLI discovery endpoints, and packaging pipeline are live. Add any skill folder under skills/<slug>/SKILL.md to publish it automatically.'
+            }
+          </p>
+        </div>
+
+        {
+          skills.length > 0 && (
+            <div class="w-full md:w-80">
+              <label for="skill-search-input" class="sr-only">
+                Filter skills
+              </label>
+              <div class="relative">
+                <svg
+                  class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <input
+                  id="skill-search-input"
+                  type="search"
+                  placeholder="Search skills, tools, tags..."
+                  class="w-full rounded-full border border-[var(--color-stone-border)] bg-white py-2.5 pl-10 pr-4 text-sm text-[var(--color-ink)] placeholder:text-neutral-400 focus:border-[var(--color-brand)] focus:outline-none"
+                />
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Category Filter Pills (shown when 2+ categories exist) -->
+      {
+        categories.length > 1 && (
+          <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              data-category-filter="all"
+              aria-pressed="true"
+              class="category-pill is-active inline-flex min-h-[38px] items-center rounded-full border border-[var(--color-ink)] bg-[var(--color-ink)] px-4 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              All ({skills.length})
+            </button>
+            {categories.map((cat) => (
+              <button
+                type="button"
+                data-category-filter={cat}
+                aria-pressed="false"
+                class="category-pill inline-flex min-h-[38px] items-center rounded-full border border-[var(--color-stone-border)] bg-white px-4 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand-dark)] transition-colors cursor-pointer"
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <!-- Live Skills Grid -->
+      {
+        skills.length > 0 && (
+          <div id="live-skills-grid" class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {skills.map((skill) => (
+              <SkillCard skill={skill} />
+            ))}
+          </div>
+        )
+      }
+
+      <p
+        id="no-matching-skills"
+        class="mt-8 hidden rounded-2xl border border-[var(--color-stone-border)] bg-white p-8 text-center text-sm text-[var(--color-ink-muted)]"
+      >
+        No skills match that filter. Try clearing your search query or switching categories.
+      </p>
+
+      <!-- Upcoming / Roadmap Skills -->
+      {
+        upcomingSkills.length > 0 && (
+          <div class={skills.length > 0 ? 'mt-14' : 'mt-8'}>
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
+                  {skills.length > 0 ? 'Up Next on the Roadmap' : 'First Skill in Development'}
+                </p>
+              </div>
+              <a
+                href="/contribute/"
+                class="text-xs font-semibold text-[var(--color-brand-dark)] hover:underline"
+              >
+                How skills are packaged →
+              </a>
+            </div>
+            <div class="mt-4 grid gap-6 md:grid-cols-2">
+              {upcomingSkills.map((item) => (
+                <RoadmapCard item={item} />
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Architecture / How It Works Section -->
+  <section class="bg-white py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-dark)]">
+          Single Source of Truth
+        </p>
+        <h2 class="mt-2 text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
+          How 3F Skills Work
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Each skill lives as a self-contained folder in{' '}
+          <code class="rounded bg-[var(--color-stone-bg)] px-1.5 py-0.5 font-mono text-sm text-[var(--color-ink)]">
+            skills/&lt;slug&gt;/
+          </code>{' '}
+          and compiles into web pages, downloadable bundles, and standardized discovery manifests on
+          every deploy.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        <div class="rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)]/60 p-6 sm:p-7">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+            01 · Open Standard
+          </span>
+          <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">Portable SKILL.md Bundles</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Every skill follows the <code class="font-mono text-xs text-[var(--color-ink)]">agentskills.io</code>{' '}
+            specification with validated YAML frontmatter, concise instructions, and optional{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">scripts/</code>,{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">references/</code>, and{' '}
+            <code class="font-mono text-xs text-[var(--color-ink)]">assets/</code>.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)]/60 p-6 sm:p-7">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+            02 · One-Command Install
+          </span>
+          <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">GitHub or Domain Discovery</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Install directly from <code class="font-mono text-xs text-[var(--color-ink)]">github.com/3f-construction/skills</code>{' '}
+            or from <code class="font-mono text-xs text-[var(--color-ink)]">https://skills.3fconstruction.net</code>{' '}
+            via RFC 8615 <code class="font-mono text-xs text-[var(--color-ink)]">.well-known</code> manifests with
+            SHA-256 verification.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)]/60 p-6 sm:p-7">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+            03 · Field-Tested AEC Focus
+          </span>
+          <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">Built by Builders</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Designed around real general contracting workflows—from Cadcraft shop drawing packages
+            to submittal QA, preconstruction takeoffs, and multifamily renovation execution.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA Band -->
+  <section class="bg-[var(--color-ink)] py-16 sm:py-20 text-white border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-brand-light)]">
+            Open Source · Community Driven
+          </p>
+          <h2 class="mt-2.5 text-3xl font-bold text-white sm:text-4xl">
+            Want to Add or Customize a Skill?
+          </h2>
+          <p class="mt-3 text-base text-neutral-300">
+            Scaffold a new skill locally in seconds, validate it against the open spec, and submit a
+            pull request to <code class="font-mono text-sm text-neutral-100">{SITE.githubRepo}</code>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="/contribute/"
+            class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--color-brand-dark)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[var(--color-brand-deep)]"
+          >
+            <span>Authoring Guide</span>
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </a>
+          <a
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+          >
+            <span>Open GitHub Repo</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const searchInput = document.getElementById('skill-search-input');
+    const pills = Array.from(document.querySelectorAll('[data-category-filter]'));
+    const cards = Array.from(document.querySelectorAll('[data-skill-card]'));
+    const emptyState = document.getElementById('no-matching-skills');
+
+    if (cards.length === 0) return;
+
+    let activeCategory = 'all';
+
+    const applyFilter = () => {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+
+      for (const card of cards) {
+        const cat = card.getAttribute('data-skill-category') || '';
+        const haystack = card.getAttribute('data-skill-search') || '';
+        const matchesCat = activeCategory === 'all' || cat === activeCategory;
+        const matchesQuery = !query || haystack.includes(query);
+        const show = matchesCat && matchesQuery;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      }
+
+      emptyState?.classList.toggle('hidden', visible > 0);
+    };
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.getAttribute('data-category-filter') || 'all';
+        for (const p of pills) {
+          const isCurrent = p === pill;
+          p.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          p.classList.toggle('bg-[var(--color-ink)]', isCurrent);
+          p.classList.toggle('border-[var(--color-ink)]', isCurrent);
+          p.classList.toggle('text-white', isCurrent);
+          p.classList.toggle('bg-white', !isCurrent);
+          p.classList.toggle('border-[var(--color-stone-border)]', !isCurrent);
+          p.classList.toggle('text-[var(--color-ink)]', !isCurrent);
+        }
+        applyFilter();
+      });
+    }
+  })();
+</script>

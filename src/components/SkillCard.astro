@@ -1,0 +1,94 @@
+---
+import type { SkillRecord } from '../lib/skills';
+import CopyCommand from './CopyCommand.astro';
+
+interface Props {
+  skill: SkillRecord;
+}
+
+const { skill } = Astro.props;
+const extraFileCount = Math.max(0, skill.files.length - 1);
+---
+
+<article
+  data-skill-card
+  data-skill-category={skill.category}
+  data-skill-search={`${skill.title} ${skill.slug} ${skill.description} ${skill.category} ${skill.tags.join(' ')} ${skill.tools.join(' ')}`.toLowerCase()}
+  class="group flex flex-col justify-between rounded-2xl border border-[var(--color-stone-border)] bg-white p-6 shadow-xs transition-all duration-200 hover:border-[var(--color-brand)]/70 hover:shadow-md"
+>
+  <div>
+    <!-- Kicker & Version -->
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+        {skill.category}
+      </span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        v{skill.version}
+      </span>
+    </div>
+
+    <!-- Title & Slug -->
+    <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brand-dark)] transition-colors">
+      <a href={skill.pageUrl} class="focus:outline-none">
+        {skill.title}
+      </a>
+    </h3>
+    <p class="mt-1 font-mono text-xs text-[var(--color-ink-muted)]">{skill.slug}</p>
+
+    <!-- Description -->
+    <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)] line-clamp-3">
+      {skill.description}
+    </p>
+
+    <!-- Tools / Tags -->
+    {
+      (skill.tools.length > 0 || skill.tags.length > 0) && (
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {skill.tools.map((tool) => (
+            <span class="inline-flex items-center rounded-md border border-[var(--color-brand)]/25 bg-[var(--color-brand-tint)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-dark)]">
+              {tool}
+            </span>
+          ))}
+          {skill.tags.slice(0, 4).map((tag) => (
+            <span class="inline-flex items-center rounded-md border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-ink-muted)]">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <!-- Install & Footer Actions -->
+  <div class="mt-6 space-y-3 border-t border-[var(--color-stone-border)] pt-4">
+    <CopyCommand command={skill.installGithub} variant="light" compact={true} />
+
+    <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+      <div class="flex items-center gap-3 text-[var(--color-ink-muted)]">
+        <span class="font-mono">{skill.license}</span>
+        {
+          extraFileCount > 0 && (
+            <span>
+              · +{extraFileCount} bundled {extraFileCount === 1 ? 'file' : 'files'}
+            </span>
+          )
+        }
+      </div>
+
+      <a
+        href={skill.pageUrl}
+        class="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-dark)] transition-colors"
+      >
+        <span>Inspect Skill</span>
+        <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path
+            fill-rule="evenodd"
+            d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

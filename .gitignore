@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.wrangler/
+
+# Generated skill distribution artifacts (rebuilt on dev/build from skills/)
+public/.well-known/
+public/raw/
+public/downloads/
+public/llms.txt
+public/llms-full.txt
+public/catalog.json
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

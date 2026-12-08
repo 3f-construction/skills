@@ -1,0 +1,193 @@
+---
+import { SITE } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-black text-white border-t border-white/10">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+      <!-- Brand & Contact -->
+      <div class="sm:col-span-2 lg:col-span-4 space-y-5">
+        <a href="/" aria-label="3F Construction Skills Home" class="inline-flex items-center gap-3">
+          <img
+            src="/brand/3f-logo-white.webp"
+            alt="3F Construction logo"
+            loading="lazy"
+            decoding="async"
+            width="220"
+            height="51"
+            class="h-9 w-auto"
+          />
+          <span class="h-5 w-px bg-white/20" aria-hidden="true"></span>
+          <span class="rounded-full border border-[var(--color-brand-light)]/40 bg-[var(--color-brand)]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-light)]">
+            Skills
+          </span>
+        </a>
+        <p class="max-w-sm text-sm leading-relaxed text-neutral-400">
+          Open-source Agent Skills from 3F Construction—practical construction, CAD, shop drawing, and
+          project delivery workflows built for AI coding agents.
+        </p>
+        <address class="not-italic space-y-1.5 text-sm text-neutral-300">
+          <p class="font-semibold text-white">3F Construction</p>
+          <p>
+            <a
+              href={SITE.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              {SITE.address}
+            </a>
+          </p>
+          <p>
+            PHONE:{' '}
+            <a
+              href={SITE.phoneHref}
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center font-semibold text-white hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              {SITE.phone}
+            </a>
+          </p>
+        </address>
+      </div>
+
+      <!-- Registry -->
+      <div class="lg:col-span-2">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">Registry</h2>
+        <ul class="mt-3 sm:mt-4 space-y-0.5 sm:space-y-2.5 text-sm text-neutral-300">
+          <li>
+            <a href="/" class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors">
+              All Skills
+            </a>
+          </li>
+          <li>
+            <a href="/docs/" class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors">
+              Install &amp; Usage Guide
+            </a>
+          </li>
+          <li>
+            <a href="/contribute/" class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors">
+              Contribute a Skill
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              GitHub Repository
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Agent Discovery -->
+      <div class="lg:col-span-3">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">
+          Agent &amp; LLM Discovery
+        </h2>
+        <ul class="mt-3 sm:mt-4 space-y-0.5 sm:space-y-2.5 font-mono text-xs text-neutral-300">
+          <li>
+            <a
+              href="/.well-known/agent-skills/index.json"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              /.well-known/agent-skills/index.json
+            </a>
+          </li>
+          <li>
+            <a
+              href="/.well-known/skills/index.json"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              /.well-known/skills/index.json
+            </a>
+          </li>
+          <li>
+            <a
+              href="/catalog.json"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              /catalog.json
+            </a>
+          </li>
+          <li>
+            <a
+              href="/llms.txt"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              /llms.txt
+            </a>
+          </li>
+          <li>
+            <a
+              href="/llms-full.txt"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              /llms-full.txt
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Parent Site -->
+      <div class="lg:col-span-3">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-400">
+          3F Construction
+        </h2>
+        <ul class="mt-3 sm:mt-4 space-y-0.5 sm:space-y-2.5 text-sm text-neutral-300">
+          <li>
+            <a
+              href={SITE.parentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              3fconstruction.net
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${SITE.parentUrl}/construction-services-chicago-commercial/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              Construction Services
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${SITE.parentUrl}/about-chicago-commercial-general-contractor/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              About 3F Construction
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://agentskills.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] sm:min-h-0 items-center hover:text-[var(--color-brand-light)] transition-colors"
+            >
+              Agent Skills Open Standard ↗
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {year} {SITE.organization}. Skills released under open licenses as noted per skill.</p>
+      <p class="font-mono text-[11px] text-neutral-500">
+        Compatible with agentskills.io · Hosted on Cloudflare
+      </p>
+    </div>
+  </div>
+</footer>

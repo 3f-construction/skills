@@ -1,0 +1,74 @@
+---
+import type { RoadmapSkill } from '../data/roadmap';
+import { SITE } from '../data/site';
+
+interface Props {
+  item: RoadmapSkill;
+}
+
+const { item } = Astro.props;
+---
+
+<article class="flex flex-col justify-between rounded-2xl border border-dashed border-[var(--color-stone-border)] bg-white p-6 sm:p-7">
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-brand-dark)]">
+        {item.category}
+      </span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand)]/30 bg-[var(--color-brand-tint)] px-3 py-0.5 text-[11px] font-semibold text-[var(--color-brand-dark)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--color-brand)]"></span>
+        {item.status === 'in-development' ? 'In Development' : 'Planned'}
+      </span>
+    </div>
+
+    <h3 class="mt-3 text-xl font-bold text-[var(--color-ink)]">{item.title}</h3>
+    <p class="mt-1 font-mono text-xs text-[var(--color-ink-muted)]">skills/{item.slug}/SKILL.md</p>
+
+    <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">{item.summary}</p>
+
+    <ul class="mt-4 space-y-2 text-sm text-[var(--color-ink-muted)]">
+      {
+        item.highlights.map((point) => (
+          <li class="flex items-start gap-2.5">
+            <svg
+              class="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand)]"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span>{point}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-5 flex flex-wrap gap-1.5">
+      {
+        item.tools.map((tool) => (
+          <span class="inline-flex items-center rounded-md border border-[var(--color-stone-border)] bg-[var(--color-stone-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-ink)]">
+            {tool}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-3 border-t border-[var(--color-stone-border)] pt-4 text-xs">
+    <span class="text-[var(--color-ink-muted)]">First flagship skill in queue</span>
+    <a
+      href={SITE.githubUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-dark)] transition-colors"
+    >
+      <span>Follow on GitHub</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</article>

@@ -1,0 +1,33 @@
+{
+  "name": "@3f-construction/skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open Agent Skills registry and Astro hosting site for skills.3fconstruction.net",
+  "scripts": {
+    "dev": "node scripts/build-skills-artifacts.mjs && astro dev",
+    "build": "node scripts/validate-skills.mjs && node scripts/build-skills-artifacts.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate:skills": "node scripts/validate-skills.mjs",
+    "build:artifacts": "node scripts/build-skills-artifacts.mjs",
+    "new:skill": "node scripts/new-skill.mjs",
+    "test:pipeline": "node scripts/test-pipeline.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/public-sans": "^5.2.5",
+    "@fontsource-variable/urbanist": "^5.2.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "fflate": "^0.8.2",
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.7",
+    "shiki": "^3.2.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.2"
+  }
+}
